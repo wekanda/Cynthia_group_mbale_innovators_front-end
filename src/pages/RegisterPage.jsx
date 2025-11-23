@@ -53,19 +53,46 @@ const RegisterPage = () => {
   };
 
   return (
-    <Container component="main" maxWidth="xs">
-      <Box
-        sx={{
-          marginTop: 8,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-        }}
-      >
-        <Typography component="h1" variant="h5">
-          Sign up
-        </Typography>
-        <Box component="form" onSubmit={handleSubmit} noValidate sx={{ mt: 3 }}>
+    <Box
+      sx={{
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        background: 'linear-gradient(135deg, #1a237e 0%, #3949ab 100%)',
+        padding: 2,
+      }}
+    >
+      <Container component="main" maxWidth="sm">
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            bgcolor: 'background.paper',
+            borderRadius: 3,
+            boxShadow: '0 8px 32px rgba(0,0,0,0.2)',
+            padding: 4,
+            transition: 'transform 0.3s',
+            '&:hover': { transform: 'translateY(-2px)' },
+          }}
+        >
+          <Typography
+            component="h1"
+            variant="h4"
+            sx={{
+              mb: 2,
+              fontWeight: 'bold',
+              color: 'primary.main',
+              textAlign: 'center'
+            }}
+          >
+            Join the Community
+          </Typography>
+          <Typography variant="body1" sx={{ mb: 3, textAlign: 'center', color: 'text.secondary' }}>
+            Create your Mbale Innovators Hub account
+          </Typography>
+          <Box component="form" onSubmit={handleSubmit} noValidate sx={{ mt: 1, width: '100%' }}>
           <Grid container spacing={2}>
             <Grid xs={12}>
               <TextField autoComplete="name" name="name" required fullWidth id="name" label="Full Name" autoFocus value={name} onChange={handleChange} />
@@ -105,9 +132,10 @@ const RegisterPage = () => {
               </Link>
             </Grid>
           </Grid>
+          </Box>
         </Box>
-      </Box>
-    </Container>
+      </Container>
+    </Box>
   );
 };
 

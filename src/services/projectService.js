@@ -47,6 +47,16 @@ export const getMyProjects = async () => {
 };
 
 /**
+ * @desc    Get a single project by ID
+ * @param   {string} id - Project ID
+ * @returns {Promise<object>} The project data
+ */
+export const getProjectById = async (id) => {
+  const response = await axios.get(`${API_URL}/${id}`);
+  return response.data;
+};
+
+/**
  * @desc    Update a project
  * @param   {string} id - Project ID
  * @param   {object} projectData - Updated project data

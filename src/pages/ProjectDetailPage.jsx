@@ -20,7 +20,7 @@ import {
   TextField,
 } from '@mui/material';
 import { useAuth } from '../context/AuthContext';
-import { getPublicProjects, addComment } from '../services/projectService';
+import { getProjectById, addComment } from '../services/projectService';
 import { GitHub as GitHubIcon, Description as DescriptionIcon } from '@mui/icons-material';
 
 const ProjectDetailPage = () => {
@@ -40,15 +40,16 @@ const ProjectDetailPage = () => {
 
   const fetchProject = async () => {
     try {
-      const projects = await getPublicProjects();
-      const foundProject = projects.find(p => p._id === id);
-      if (foundProject) {
-        setProject(foundProject);
-      } else {
-        setError('Project not found');
-      }
+      const projectData = await getProjectById(id);
+      setProject(projectData);
     } catch (err) {
-      setError('Failed to load project');
+      if (err.response?.status === 404) {
+        setError('Project not found');
+      } else if (err.response?.status === 403) {
+        setError('You do not have permission to view this project');
+      } else {
+        setError('Failed to load project');
+      }
       console.error(err);
     } finally {
       setLoading(false);

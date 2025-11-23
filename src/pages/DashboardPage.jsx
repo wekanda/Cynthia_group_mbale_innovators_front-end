@@ -36,6 +36,7 @@ import {
   getAnalytics,
   getPublicProjects
 } from '../services/projectService';
+import { getAllUsers, updateUserRole } from '../services/userService';
 
 // Image Slideshow Component
 const ImageSlideshow = () => {
@@ -339,12 +340,14 @@ const AdminDashboard = () => {
   const navigate = useNavigate();
   const [analytics, setAnalytics] = useState(null);
   const [projects, setProjects] = useState([]);
+  const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('analytics');
 
   useEffect(() => {
     fetchAnalytics();
     fetchAllProjects();
+    fetchAllUsers();
   }, []);
 
   const fetchAnalytics = async () => {
@@ -353,6 +356,15 @@ const AdminDashboard = () => {
       setAnalytics(data);
     } catch (err) {
       console.error('Failed to fetch analytics:', err);
+      // Set default empty analytics if fetch fails
+      setAnalytics({
+        totalProjects: 0,
+        approvedProjects: 0,
+        pendingProjects: 0,
+        rejectedProjects: 0,
+        projectsPerFaculty: [],
+        trendingTechnologies: []
+      });
     }
   };
 
@@ -364,6 +376,24 @@ const AdminDashboard = () => {
       console.error('Failed to fetch projects:', err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchAllUsers = async () => {
+    try {
+      const data = await getAllUsers();
+      setUsers(data);
+    } catch (err) {
+      console.error('Failed to fetch users:', err);
+    }
+  };
+
+  const handlePromoteUser = async (userId, newRole) => {
+    try {
+      await updateUserRole(userId, newRole);
+      fetchAllUsers(); // Refresh the user list
+    } catch (err) {
+      console.error('Failed to update user role:', err);
     }
   };
 
@@ -601,16 +631,13 @@ const AdminDashboard = () => {
           <Typography variant="h5" gutterBottom>
             User Management
           </Typography>
-          <Alert severity="info" sx={{ mb: 3 }}>
-            This is a demo user management interface. In a production environment, this would connect to a real user management API.
-          </Alert>
 
           <Grid container spacing={3} sx={{ mb: 3 }}>
             <Grid item xs={12} sm={6} md={3}>
               <Card>
                 <CardContent>
                   <Typography variant="h6">Total Users</Typography>
-                  <Typography variant="h4">5</Typography>
+                  <Typography variant="h4">{users.length}</Typography>
                 </CardContent>
               </Card>
             </Grid>
@@ -618,7 +645,7 @@ const AdminDashboard = () => {
               <Card>
                 <CardContent>
                   <Typography variant="h6">Students</Typography>
-                  <Typography variant="h4">3</Typography>
+                  <Typography variant="h4">{users.filter(u => u.role === 'student').length}</Typography>
                 </CardContent>
               </Card>
             </Grid>
@@ -626,7 +653,7 @@ const AdminDashboard = () => {
               <Card>
                 <CardContent>
                   <Typography variant="h6">Supervisors</Typography>
-                  <Typography variant="h4">1</Typography>
+                  <Typography variant="h4">{users.filter(u => u.role === 'supervisor').length}</Typography>
                 </CardContent>
               </Card>
             </Grid>
@@ -634,7 +661,7 @@ const AdminDashboard = () => {
               <Card>
                 <CardContent>
                   <Typography variant="h6">Admins</Typography>
-                  <Typography variant="h4">1</Typography>
+                  <Typography variant="h4">{users.filter(u => u.role === 'admin').length}</Typography>
                 </CardContent>
               </Card>
             </Grid>
@@ -651,46 +678,47 @@ const AdminDashboard = () => {
                 </TableRow>
               </TableHead>
               <TableBody>
-                <TableRow>
-                  <TableCell>Mary Nakato</TableCell>
-                  <TableCell>mary.nakato@mbaleuni.ac.ug</TableCell>
-                  <TableCell><Chip label="student" color="primary" size="small" /></TableCell>
-                  <TableCell>
-                    <Button size="small" variant="outlined">Promote to Supervisor</Button>
-                  </TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell>Dr. James Okello</TableCell>
-                  <TableCell>james.okello@mbaleuni.ac.ug</TableCell>
-                  <TableCell><Chip label="supervisor" color="warning" size="small" /></TableCell>
-                  <TableCell>
-                    <Button size="small" variant="outlined">Promote to Admin</Button>
-                  </TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell>Peter Wanyama</TableCell>
-                  <TableCell>peter.wanyama@mbaleuni.ac.ug</TableCell>
-                  <TableCell><Chip label="student" color="primary" size="small" /></TableCell>
-                  <TableCell>
-                    <Button size="small" variant="outlined">Promote to Supervisor</Button>
-                  </TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell>Prof. Sarah Nambozo</TableCell>
-                  <TableCell>sarah.nambozo@mbaleuni.ac.ug</TableCell>
-                  <TableCell><Chip label="admin" color="error" size="small" /></TableCell>
-                  <TableCell>
-                    <Button size="small" variant="outlined" disabled>Cannot modify main admin</Button>
-                  </TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell>Grace Akello</TableCell>
-                  <TableCell>grace.akello@mbaleuni.ac.ug</TableCell>
-                  <TableCell><Chip label="student" color="primary" size="small" /></TableCell>
-                  <TableCell>
-                    <Button size="small" variant="outlined">Promote to Supervisor</Button>
-                  </TableCell>
-                </TableRow>
+                {users.map((user) => (
+                  <TableRow key={user._id}>
+                    <TableCell>{user.name}</TableCell>
+                    <TableCell>{user.email}</TableCell>
+                    <TableCell>
+                      <Chip
+                        label={user.role}
+                        color={
+                          user.role === 'admin' ? 'error' :
+                          user.role === 'supervisor' ? 'warning' : 'primary'
+                        }
+                        size="small"
+                      />
+                    </TableCell>
+                    <TableCell>
+                      {user.role === 'student' && (
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          onClick={() => handlePromoteUser(user._id, 'supervisor')}
+                        >
+                          Promote to Supervisor
+                        </Button>
+                      )}
+                      {user.role === 'supervisor' && (
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          onClick={() => handlePromoteUser(user._id, 'admin')}
+                        >
+                          Promote to Admin
+                        </Button>
+                      )}
+                      {user.role === 'admin' && (
+                        <Button size="small" variant="outlined" disabled>
+                          Cannot modify admin
+                        </Button>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
               </TableBody>
             </Table>
           </TableContainer>
